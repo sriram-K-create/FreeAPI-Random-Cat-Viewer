@@ -1,0 +1,78 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Comfortaa:wght@400;700&display=swap');
+
+body {
+    font-family: 'Outfit', sans-serif;
+}
+
+.cat-name {
+    font-family: 'Comfortaa', cursive;
+}
+
+.cat-image-container {
+    transition: all 0.4s ease;
+    position: relative;
+    overflow: hidden;
+    border-radius: 20px;
+}
+
+.cat-image-container img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s ease;
+}
+
+.cat-image-container:hover img {
+    transform: scale(1.05);
+}
+
+.attribute-bar {
+    transition: all 0.3s ease;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.attribute-fill {
+    background: linear-gradient(90deg, #ff6b9d, #ffa502);
+    height: 100%;
+    transition: width 0.5s ease;
+    border-radius: 10px;
+}
+
+.heart-animation {
+    animation: float 0.8s ease-out forwards;
+}
+
+@keyframes float {
+    0% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+    100% {
+        opacity: 0;
+        transform: translateY(-30px) scale(0.5);
+    }
+}
+
+.slide-in {
+    animation: slideIn 0.4s ease-out;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.badge-cat {
+    display: inline-block;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-weight: 600;
+    font-size: 0.85rem;
+}

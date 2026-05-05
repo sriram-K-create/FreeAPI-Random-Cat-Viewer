@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Persian Cat Viewer</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-gradient-to-br from-pink-50 via-purple-50 to-orange-50">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        const CAT_RESOURCE = {
+            statusCode: 200,
+            data: {
+                weight: {
+                    imperial: '9 - 14',
+                    metric: '4 - 6'
+                },
+                id: 47,
+                name: 'Persian',
+                cfa_url: 'http://cfa.org/Breeds/BreedsKthruR/Persian.aspx',
+                vetstreet_url: 'http://www.vetstreet.com/cats/persian',
+                vcahospitals_url: 'https://vcahospitals.com/know-your-pet/cat-breeds/persian',
+                temperament: 'Affectionate, loyal, Sedate, Quiet',
+                origin: 'Iran (Persia)',
+                country_codes: 'IR',
+                country_code: 'IR',
+                description:
+                    'Persians are sweet, gentle cats that can be playful or quiet and laid-back. Great with families and children, they absolutely love to lounge around the house. While they don’t mind a full house or active kids, they’ll usually hide when they need some alone time.',
+                life_span: '14 - 15',
+                indoor: 0,
+                lap: 1,
+                alt_names: 'Longhair, Persian Longhair, Shiraz, Shirazi',
+                adaptability: 5,
+                affection_level: 5,
+                child_friendly: 2,
+                dog_friendly: 2,
+                energy_level: 1,
+                grooming: 5,
+                health_issues: 3,
+                intelligence: 3,
+                shedding_level: 4,
+                social_needs: 4,
+                stranger_friendly: 2,
+                vocalisation: 1,
+                experimental: 0,
+                hairless: 0,
+                natural: 1,
+                rare: 0,
+                rex: 0,
+                suppressed_tail: 0,
+                short_legs: 0,
+                wikipedia_url: 'https://en.wikipedia.org/wiki/Persian_(cat)',
+                hypoallergenic: 0,
+                image: 'https://cdn2.thecatapi.com/images/-Zfz5z2jK.jpg'
+            },
+            message: 'Cat fetched successfully',
+            success: true
+        };
+
+        function CatsApp() {
+            const [cat, setCat] = useState(CAT_RESOURCE.data);
+            const [favorites, setFavorites] = useState([]);
+            const [showFavorites, setShowFavorites] = useState(false);
+            const [hearts, setHearts] = useState([]);
+
+            const fetchRandomCat = async () => {
+                setCat(CAT_RESOURCE.data);
+                setShowFavorites(false);
+            };
+
+            const toggleFavorite = (catData) => {
+                setFavorites(prev => {
+                    const exists = prev.some(fav => fav.id === catData.id);
+                    if (exists) {
+                        return prev.filter(fav => fav.id !== catData.id);
+                    } else {
+                        createHeart();
+                        return [...prev, catData];
+                    }
+                });
+            };
+
+            const createHeart = () => {
+                const newHeart = {
+                    id: Date.now(),
+                    x: Math.random() * 100
+                };
+                setHearts(prev => [...prev, newHeart]);
+                setTimeout(() => {
+                    setHearts(prev => prev.filter(h => h.id !== newHeart.id));
+                }, 800);
+            };
+
+            const isFavorite = cat && favorites.some(fav => fav.id === cat.id);
+
+            const AttributeBar = ({ label, value }) => (
+                <div className="mb-4">
+                    <div className="flex justify-between mb-2">
+                        <span className="text-sm font-semibold text-gray-700">{label}</span>
+                        <span className="text-sm font-bold text-pink-600">{value}/5</span>
+                    </div>
+                    <div className="attribute-bar h-3 bg-gray-200">
+                        <div 
+                            className="attribute-fill" 
+                            style={{ width: `${(value / 5) * 100}%` }}
+                        ></div>
+                    </div>
+                </div>
+            );
+
+            return (
+                <div className="min-h-screen bg-gradient-to-br from-pink-50 via-purple-50 to-orange-50">
+                    {/* Header */}
+                    <div className="bg-gradient-to-r from-pink-500 via-rose-500 to-orange-400 text-white py-10 px-4 shadow-xl sticky top-0 z-50">
+                        <div className="max-w-6xl mx-auto flex justify-between items-center">
+                            <div>
+                                <h1 className="text-4xl font-bold cat-name">🐱 Persian Cat Viewer</h1>
+                                <p className="text-pink-100 mt-2">A featured cat profile powered by local JSON data.</p>
+                            </div>
+                            <button
+                                onClick={() => setShowFavorites(!showFavorites)}
+                                className="px-6 py-3 bg-white text-pink-600 rounded-full font-bold hover:bg-pink-50 transition-all duration-300 hover:scale-105"
+                            >
+                                ❤️ Favorites ({favorites.length})
+                            </button>
+                        </div>
+                    </div>
+
+                    {/* Main Content */}
+                    <div className="max-w-6xl mx-auto px-4 py-12">
+                        {showFavorites ? (
+                            // Favorites View
+                            <div className="slide-in">
+                                <h2 className="text-3xl font-bold mb-8 text-gray-800">My Favorite Cats</h2>
+                                {favorites.length > 0 ? (
+                                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                                        {favorites.map(fav => (
+                                            <div 
+                                                key={fav.id} 
+                                                className="bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition transform hover:-translate-y-2"
+                                            >
+                                                <div className="relative h-64">
+                                                    <img 
+                                                        src={fav.image} 
+                                                        alt={fav.name}
+                                                        className="w-full h-full object-cover"
+                                                    />
+                                                    <button
+                                                        onClick={() => toggleFavorite(fav)}
+                                                        className="absolute top-4 right-4 bg-white p-3 rounded-full shadow-lg hover:scale-110 transition"
+                                                    >
+                                                        ❤️
+                                                    </button>
+                                                </div>
+                                                <div className="p-6">
+                                                    <h3 className="text-xl font-bold cat-name mb-2">{fav.name}</h3>
+                                                    <p className="text-sm text-gray-600 mb-4 line-clamp-3">{fav.description}</p>
+                                                    <div className="flex gap-2 flex-wrap">
+                                                        <span className="badge-cat bg-pink-100 text-pink-700">
+                                                            {fav.origin}
+                                                        </span>
+                                                        <span className="badge-cat bg-purple-100 text-purple-700">
+                                                            {fav.life_span} years
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                ) : (
+                                    <div className="text-center py-20 bg-white rounded-2xl">
+                                        <div className="text-5xl mb-4">😿</div>
+                                        <p className="text-xl text-gray-600">No favorite cats yet. Add some!</p>
+                                    </div>
+                                )}
+                            </div>
+                        ) : (
+                            // Main View
+                            <>
+                                <div className="slide-in">
+                                    {/* Heart animations */}
+                                    {hearts.map(heart => (
+                                        <div
+                                            key={heart.id}
+                                            className="heart-animation fixed pointer-events-none text-3xl"
+                                            style={{
+                                                left: `${heart.x}%`,
+                                                top: '50%'
+                                            }}
+                                        >
+                                            ❤️
+                                        </div>
+                                    ))}
+
+                                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
+                                        {/* Cat Image */}
+                                        <div className="flex flex-col justify-center">
+                                            <div className="cat-image-container h-96 lg:h-full shadow-2xl">
+                                                <img
+                                                    src={cat.image}
+                                                    alt={cat.name}
+                                                    onError={(e) => {
+                                                        e.target.src = 'https://via.placeholder.com/400?text=Cat+Image';
+                                                    }}
+                                                    className="w-full h-full object-cover"
+                                                />
+                                            </div>
+                                        </div>
+
+                                        {/* Cat Information */}
+                                        <div className="flex flex-col justify-center space-y-6">
+                                            {/* Header */}
+                                            <div>
+                                                <div className="flex items-center justify-between mb-4">
+                                                    <h1 className="text-5xl font-bold cat-name text-gray-800">
+                                                        {cat.name}
+                                                    </h1>
+                                                    <button
+                                                        onClick={() => toggleFavorite(cat)}
+                                                        className={`text-4xl transition-all duration-300 hover:-translate-y-1 active:translate-y-0 hover:scale-110 ${
+                                                            isFavorite ? 'scale-110' : ''
+                                                        }`}
+                                                    >
+                                                        {isFavorite ? '❤️' : '🤍'}
+                                                    </button>
+                                                </div>
+                                                <p className="text-gray-600 text-lg leading-relaxed">
+                                                    {cat.description}
+                                                </p>
+                                            </div>
+
+                                            {/* Quick Info */}
+                                            <div className="grid grid-cols-2 gap-4">
+                                                <div className="bg-gradient-to-br from-pink-100 to-pink-200 p-4 rounded-xl">
+                                                    <p className="text-gray-600 text-sm font-semibold">Weight</p>
+                                                    <p className="text-2xl font-bold text-pink-700">{cat.weight.metric} kg</p>
+                                                </div>
+                                                <div className="bg-gradient-to-br from-purple-100 to-purple-200 p-4 rounded-xl">
+                                                    <p className="text-gray-600 text-sm font-semibold">Life Span</p>
+                                                    <p className="text-2xl font-bold text-purple-700">{cat.life_span} years</p>
+                                                </div>
+                                                <div className="bg-gradient-to-br from-orange-100 to-orange-200 p-4 rounded-xl">
+                                                    <p className="text-gray-600 text-sm font-semibold">Origin</p>
+                                                    <p className="text-2xl font-bold text-orange-700">{cat.origin}</p>
+                                                </div>
+                                                <div className="bg-gradient-to-br from-blue-100 to-blue-200 p-4 rounded-xl">
+                                                    <p className="text-gray-600 text-sm font-semibold">Temperament</p>
+                                                    <p className="text-sm font-bold text-blue-700 line-clamp-2">{cat.temperament}</p>
+                                                </div>
+                                            </div>
+
+                                            {/* Buttons */}
+                                            <div className="flex gap-4 flex-wrap">
+                                                <button
+                                                    onClick={fetchRandomCat}
+                                                    className="flex-1 px-6 py-4 bg-gradient-to-r from-pink-500 via-rose-500 to-orange-400 text-white rounded-xl font-bold text-lg transition-all duration-300 hover:-translate-y-1 hover:shadow-lg active:translate-y-0"
+                                                >
+                                                    🐱 Show Persian Cat
+                                                </button>
+                                                {cat.wikipedia_url && (
+                                                    <a
+                                                        href={cat.wikipedia_url}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        className="px-6 py-4 bg-white border-2 border-pink-600 text-pink-600 rounded-xl font-bold hover:bg-pink-50 transition"
+                                                    >
+                                                        📚 Learn More
+                                                    </a>
+                                                )}
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {/* Attributes Section */}
+                                    <div className="bg-white rounded-2xl p-8 shadow-lg">
+                                        <h2 className="text-3xl font-bold mb-8 text-gray-800">Personality Traits</h2>
+                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                                            <AttributeBar label="Adaptability" value={cat.adaptability} />
+                                            <AttributeBar label="Affection Level" value={cat.affection_level} />
+                                            <AttributeBar label="Child Friendly" value={cat.child_friendly} />
+                                            <AttributeBar label="Dog Friendly" value={cat.dog_friendly} />
+                                            <AttributeBar label="Energy Level" value={cat.energy_level} />
+                                            <AttributeBar label="Grooming Needs" value={cat.grooming} />
+                                            <AttributeBar label="Health Issues" value={5 - cat.health_issues} />
+                                            <AttributeBar label="Intelligence" value={cat.intelligence} />
+                                            <AttributeBar label="Shedding" value={cat.shedding_level} />
+                                            <AttributeBar label="Social Needs" value={cat.social_needs} />
+                                            <AttributeBar label="Stranger Friendly" value={cat.stranger_friendly} />
+                                            <AttributeBar label="Vocalisation" value={cat.vocalisation} />
+                                        </div>
+                                    </div>
+
+                                    {/* Special Traits */}
+                                    <div className="mt-12 grid grid-cols-2 md:grid-cols-4 gap-4">
+                                        <div className={`p-6 rounded-xl text-center font-bold transition ${
+                                            cat.indoor ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-400'
+                                        }`}>
+                                            🏠 Indoor
+                                        </div>
+                                        <div className={`p-6 rounded-xl text-center font-bold transition ${
+                                            cat.lap ? 'bg-pink-100 text-pink-700' : 'bg-gray-100 text-gray-400'
+                                        }`}>
+                                            🪑 Lap Cat
+                                        </div>
+                                        <div className={`p-6 rounded-xl text-center font-bold transition ${
+                                            cat.natural ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-400'
+                                        }`}>
+                                            🌿 Natural
+                                        </div>
+                                        <div className={`p-6 rounded-xl text-center font-bold transition ${
+                                            cat.rare ? 'bg-purple-100 text-purple-700' : 'bg-gray-100 text-gray-400'
+                                        }`}>
+                                            💎 Rare
+                                        </div>
+                                    </div>
+                                </div>
+                            </>
+                        )}
+                    </div>
+
+                    {/* Footer */}
+                    <footer className="bg-gray-800 text-white text-center py-8 mt-16">
+                        <p className="opacity-75 mb-2">Cat data powered by a local JSON resource</p>
+                        <p className="text-sm opacity-50">Made with ❤️ for cat lovers everywhere</p>
+                    </footer>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<CatsApp />);
+    </script>
+</body>
+</html>
